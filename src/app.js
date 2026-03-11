@@ -19,6 +19,10 @@ app.get('/health', (req, res) => {
   res.json({ ok: true, service: 'whatsapp-api-backend' });
 });
 
+app.get('/', (req, res) => {
+  res.redirect(302, '/demo/');
+});
+
 app.use((req, res) => {
   res.status(404).json({ success: false, error: { message: 'Not found' } });
 });
