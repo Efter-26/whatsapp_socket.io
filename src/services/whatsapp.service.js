@@ -3,6 +3,7 @@ const { config } = require('../config');
 const logger = require('../logger');
 
 let client = null;
+let clientReady = false; // true only after 'ready' event (Store/getChat available)
 let qrCallback = null;
 let readyCallback = null;
 let authenticatedCallback = null;
@@ -24,11 +25,12 @@ function getClient() {
 }
 
 function isReady() {
-  return client !== null;
+  return client !== null && clientReady;
 }
 
 function clearClient() {
   client = null;
+  clientReady = false;
 }
 
 function init() {
@@ -37,6 +39,7 @@ function init() {
     return Promise.resolve(client);
   }
 
+  clientReady = false;
   client = new Client({
     authStrategy: new LocalAuth({
       dataPath: config.whatsapp.sessionPath,
@@ -59,6 +62,7 @@ function init() {
   });
 
   client.on('ready', () => {
+    clientReady = true;
     logger.info('WhatsApp client is ready');
     if (typeof readyCallback === 'function') readyCallback();
   });
@@ -75,6 +79,7 @@ function init() {
   client.on('disconnected', (reason) => {
     logger.warn({ reason }, 'WhatsApp disconnected');
     client = null;
+    clientReady = false;
     const delayMs = 5000;
     logger.info({ delayMs }, 'Reconnecting WhatsApp client');
     setTimeout(() => init().catch((err) => logger.error({ err }, 'Reconnection failed')), delayMs);
@@ -85,6 +90,7 @@ function init() {
 
 async function sendMessage(phone, message) {
   if (!client) throw new Error('WhatsApp client not initialized');
+  if (!clientReady) throw new Error('WhatsApp not ready. Scan QR code to authenticate.');
   const chatId = phone.includes('@c.us') ? phone : `${phone.replace(/\D/g, '')}@c.us`;
   const sent = await client.sendMessage(chatId, message);
   return { id: sent.id._serialized, timestamp: sent.timestamp };

@@ -1,30 +1,19 @@
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
-const { config } = require('./config');
-const logger = require('./logger');
 const { errorHandler } = require('./middleware/errorHandler');
 const { apiLimiter } = require('./middleware/rateLimiter');
 const messageRoutes = require('./routes/message.routes');
 
 const app = express();
 
-app.use((req, res, next) => {
-  if (req.url.startsWith('/api/') && !req.url.startsWith('/api/messages')) {
-    req.url = req.url.slice(4) || '/';
-  } else if (req.url === '/api' || req.url === '/api/') {
-    req.url = '/';
-  }
-  next();
-});
-
 app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 const publicDir = path.join(__dirname, '..', 'public');
-app.get('/demo', (req, res) => res.redirect(302, '/demo/'));
+app.get('/demo', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
 app.get('/demo/', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
 app.use('/demo', express.static(publicDir));
-app.use(express.urlencoded({ extended: true }));
 
 app.use('/api/messages', apiLimiter, messageRoutes);
 
