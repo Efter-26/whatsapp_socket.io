@@ -28,7 +28,7 @@ Node.js backend that integrates with **WhatsApp Web** (QR code + Socket.IO) and 
 
 2. **Environment variables**
 
-   Create .env in your project. For full environment variable documentation, see: [Environment variables](https://your-doc-url-here.com) (replace with your doc URL).
+   Create .env in your project. For full environment variable documentation, see: [Environment variables](https://docs.google.com/document/d/1m9gVtRq4LWcbc5JHMvowY3x1p5NoARR9R4iNEADlWls/edit?usp=sharing) (replace with your doc URL).
 
    Copy the example env file and adjust as needed:
 
