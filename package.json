@@ -1,0 +1,33 @@
+{
+  "name": "whatsapp-api-backend",
+  "version": "1.0.0",
+  "description": "Node.js backend integrating WhatsApp Web (QR/Socket.IO) with REST API for sending messages",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "test": "npx jest --coverage",
+    "test:watch": "npx jest --watch"
+  },
+  "keywords": ["whatsapp", "api", "socket.io", "rest"],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "express-rate-limit": "^7.5.0",
+    "express-validator": "^7.2.0",
+    "pino": "^9.5.0",
+    "pino-pretty": "^13.0.0",
+    "socket.io": "^4.8.1",
+    "whatsapp-web.js": "^1.26.0",
+    "qrcode": "^1.5.4",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.14",
+    "supertest": "^7.0.0"
+  }
+}

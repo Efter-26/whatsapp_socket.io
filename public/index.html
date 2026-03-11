@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>WhatsApp QR – Demo</title>
+  <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+  <style>
+    body { font-family: system-ui; max-width: 420px; margin: 2rem auto; padding: 0 1rem; }
+    #qr { max-width: 100%; margin: 1rem 0; }
+    .status { padding: 0.5rem; border-radius: 6px; margin: 0.5rem 0; }
+    .status.pending { background: #fef3c7; }
+    .status.ready { background: #d1fae5; }
+    .status.error { background: #fee2e2; }
+  </style>
+</head>
+<body>
+  <h1>WhatsApp QR</h1>
+  <p id="status" class="status pending">Connecting…</p>
+  <div id="qrContainer" style="display:none;">
+    <p>Scan with WhatsApp on your phone:</p>
+    <img id="qr" alt="QR code" />
+  </div>
+  <script>
+    const API_BASE = window.location.origin;
+    const socket = io(API_BASE, { path: '/socket.io' });
+    const statusEl = document.getElementById('status');
+    const qrContainer = document.getElementById('qrContainer');
+    const qrImg = document.getElementById('qr');
+
+    function showReady() {
+      qrContainer.style.display = 'none';
+      statusEl.textContent = 'Device linked. You can send messages via the API.';
+      statusEl.className = 'status ready';
+    }
+
+    socket.on('connect', () => { statusEl.textContent = 'Connected. Waiting for QR…'; statusEl.className = 'status pending'; });
+    socket.on('status', (data) => {
+      if (data.ready) showReady();
+    });
+    socket.on('ready', showReady);
+    socket.on('qr', (data) => {
+      qrImg.src = data.qr || data;
+      qrContainer.style.display = 'block';
+      statusEl.textContent = 'Scan with WhatsApp on your phone';
+      statusEl.className = 'status pending';
+    });
+    socket.on('disconnect', () => { statusEl.textContent = 'Disconnected'; statusEl.className = 'status error'; });
+  </script>
+</body>
+</html>
